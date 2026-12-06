@@ -1,0 +1,25 @@
+{
+  "name": "unoreverse-frontend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "cypress run",
+    "cypress:open": "cypress open"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://EduardDumitrescu614@github.com/Un0Reverse/UnoReverse-frontend.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Un0Reverse/UnoReverse-frontend/issues"
+  },
+  "homepage": "https://github.com/Un0Reverse/UnoReverse-frontend#readme",
+  "devDependencies": {
+    "cypress": "^16.5.0"
+  }
+}
