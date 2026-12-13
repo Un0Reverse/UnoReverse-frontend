@@ -1,21 +1,42 @@
 {% extends "base.html" %}
 {% block title %}Panou administrator – Utilizatori USV{% endblock %}
 {% block page_title %}Panou administrator{% endblock %}
-{% block page_subtitle %}Aprobări, înregistrare utilizatori USV, rapoarte și resurse{% endblock %}
+{% block page_subtitle %}Aprobări, utilizatori USV, tichete suport, rapoarte și resurse{% endblock %}
 
 {% block content %}
 <div class="tabs">
   <a href="{{ url_for('admin_approvals') }}" class="tab">Aprobări</a>
   <a href="{{ url_for('admin_users') }}" class="tab active">Utilizatori USV</a>
+  <a href="{{ url_for('admin_tickets') }}" class="tab">Tichete suport</a>
   <a href="{{ url_for('admin_reports') }}" class="tab">Rapoarte ocupare</a>
   <a href="{{ url_for('admin_resources') }}" class="tab">Resurse</a>
 </div>
+
+{% if reset_requests %}
+  <div class="card">
+    <h3>🔑 Cereri de resetare parolă în așteptare ({{ reset_requests|length }})</h3>
+    {% for req in reset_requests %}
+      <div class="notif-item" style="align-items:center;">
+        <div class="dot"></div>
+        <div>
+          <div class="t">{{ req.name }} · {{ req.email }}</div>
+          <div class="m">Rol: {{ req.role }} · Solicitat la: {{ req.created_at }}</div>
+        </div>
+        <form method="post" action="{{ url_for('admin_reset_password', user_id=req.user_id) }}" class="approve-row">
+          <input type="text" name="new_password" placeholder="Parolă nouă (min. 6 car.)" minlength="6" required
+                 style="padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font-size:13px;" />
+          <button type="submit" class="btn btn-gold" style="padding:7px 14px;">Resetează parola</button>
+        </form>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
 
 <div class="dash-grid">
   <div class="card">
     <h3>➕ Înregistrare student sau cadru didactic</h3>
     <p class="muted" style="font-size:13px;margin-bottom:16px;">
-      Doar administratorul poate crea conturi noi în baza de date. Utilizatorul se va putea autentifica imediat cu emailul și parola setată.
+      Doar administratorul poate crea conturi noi în baza de date.
     </p>
 
     <form method="post" action="{{ url_for('admin_users') }}">
@@ -47,20 +68,22 @@
   </div>
 
   <div class="card">
-    <h3>📋 Utilizatori înregistrați în baza de date ({{ users|length }})</h3>
+    <h3>📋 Utilizatori înregistrați ({{ users|length }})</h3>
     <table class="data">
       <thead>
         <tr>
-          <th>Nume</th>
-          <th>Email USV</th>
+          <th>Utilizator</th>
           <th>Rol</th>
+          <th>Resetare rapidă parolă</th>
         </tr>
       </thead>
       <tbody>
         {% for u in users %}
           <tr>
-            <td><strong>{{ u.name }}</strong></td>
-            <td>{{ u.email }}</td>
+            <td>
+              <strong>{{ u.name }}</strong><br />
+              <span class="muted" style="font-size:12px;">{{ u.email }}</span>
+            </td>
             <td>
               {% if u.role == 'admin' %}
                 <span class="badge b-bad">Administrator</span>
@@ -69,6 +92,13 @@
               {% else %}
                 <span class="badge b-ok">Student</span>
               {% endif %}
+            </td>
+            <td>
+              <form method="post" action="{{ url_for('admin_reset_password', user_id=u.id) }}" style="display:flex;gap:6px;">
+                <input type="text" name="new_password" placeholder="Parolă nouă" minlength="6" required
+                       style="width:130px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font-size:12.5px;" />
+                <button type="submit" class="btn btn-ghost" style="padding:6px 10px;font-size:12px;">Salvează</button>
+              </form>
             </td>
           </tr>
         {% endfor %}
