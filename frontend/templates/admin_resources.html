@@ -1,11 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Panou administrator – Resurse{% endblock %}
 {% block page_title %}Panou administrator{% endblock %}
-{% block page_subtitle %}Aprobări, resurse și rapoarte de ocupare{% endblock %}
+{% block page_subtitle %}Aprobări, utilizatori USV, tichete suport, rapoarte și resurse{% endblock %}
 
 {% block content %}
 <div class="tabs">
   <a href="{{ url_for('admin_approvals') }}" class="tab">Aprobări</a>
+  <a href="{{ url_for('admin_users') }}" class="tab">Utilizatori USV</a>
+  <a href="{{ url_for('admin_tickets') }}" class="tab">Tichete suport</a>
   <a href="{{ url_for('admin_reports') }}" class="tab">Rapoarte ocupare</a>
   <a href="{{ url_for('admin_resources') }}" class="tab active">Resurse</a>
 </div>
@@ -32,27 +34,32 @@
     </thead>
     <tbody>
       {% for r in rooms %}
+        {% set is_maint = (r.status|trim|lower == 'mentenanta') %}
         <tr>
-          <td>{{ r.name }}</td>
+          <td><strong>{{ r.name }}</strong></td>
           <td>Sală ({{ r.stations_count }} stații)</td>
           <td>
-            {% if r.status == 'disponibila' %}
-              <span class="badge b-ok">Disponibil</span>
+            {% if not is_maint %}
+              <span class="badge b-ok">Disponibilă</span>
             {% else %}
               <span class="badge b-bad">Mentenanță</span>
             {% endif %}
           </td>
           <td>
             <form method="post" action="{{ url_for('toggle_resource_maintenance', res_type='room', res_id=r.id) }}">
-              <button type="submit" class="btn-danger">
-                {{ 'Redă disponibilitatea' if r.status == 'mentenanta' else 'Trimite în mentenanță' }}
-              </button>
+              <input type="hidden" name="target_status" value="{{ 'disponibila' if is_maint else 'mentenanta' }}" />
+              {% if is_maint %}
+                <button type="submit" class="btn-success">✓ Scoate din mentenanță</button>
+              {% else %}
+                <button type="submit" class="btn-danger">Trimite în mentenanță</button>
+              {% endif %}
             </form>
           </td>
         </tr>
       {% endfor %}
 
       {% for eq in equipment_list %}
+        {% set eq_maint = (eq.status|trim|lower == 'mentenanta') %}
         <tr>
           <td>{{ eq.name }}</td>
           <td>{{ eq.category_name }}</td>
@@ -67,9 +74,12 @@
           </td>
           <td>
             <form method="post" action="{{ url_for('toggle_resource_maintenance', res_type='equipment', res_id=eq.id) }}">
-              <button type="submit" class="btn-danger">
-                {{ 'Redă disponibilitatea' if eq.status == 'mentenanta' else 'Trimite în mentenanță' }}
-              </button>
+              <input type="hidden" name="target_status" value="{{ 'disponibil' if eq_maint else 'mentenanta' }}" />
+              {% if eq_maint %}
+                <button type="submit" class="btn-success">✓ Scoate din mentenanță</button>
+              {% else %}
+                <button type="submit" class="btn-danger">Trimite în mentenanță</button>
+              {% endif %}
             </form>
           </td>
         </tr>

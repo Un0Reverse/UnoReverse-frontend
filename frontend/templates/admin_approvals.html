@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Panou administrator – Aprobări{% endblock %}
 {% block page_title %}Panou administrator{% endblock %}
-{% block page_subtitle %}Aprobări, resurse și rapoarte de ocupare{% endblock %}
+{% block page_subtitle %}Aprobări, înregistrare utilizatori USV, rapoarte și resurse{% endblock %}
 
 {% block content %}
 <div class="tabs">
   <a href="{{ url_for('admin_approvals') }}" class="tab active">Aprobări</a>
+  <a href="{{ url_for('admin_users') }}" class="tab">Utilizatori USV</a>
   <a href="{{ url_for('admin_reports') }}" class="tab">Rapoarte ocupare</a>
   <a href="{{ url_for('admin_resources') }}" class="tab">Resurse</a>
 </div>
