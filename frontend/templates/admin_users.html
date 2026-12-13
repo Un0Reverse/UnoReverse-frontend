@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Panou administrator – Utilizatori USV{% endblock %}
+{% block page_title %}Panou administrator{% endblock %}
+{% block page_subtitle %}Aprobări, înregistrare utilizatori USV, rapoarte și resurse{% endblock %}
+
+{% block content %}
+<div class="tabs">
+  <a href="{{ url_for('admin_approvals') }}" class="tab">Aprobări</a>
+  <a href="{{ url_for('admin_users') }}" class="tab active">Utilizatori USV</a>
+  <a href="{{ url_for('admin_reports') }}" class="tab">Rapoarte ocupare</a>
+  <a href="{{ url_for('admin_resources') }}" class="tab">Resurse</a>
+</div>
+
+<div class="dash-grid">
+  <div class="card">
+    <h3>➕ Înregistrare student sau cadru didactic</h3>
+    <p class="muted" style="font-size:13px;margin-bottom:16px;">
+      Doar administratorul poate crea conturi noi în baza de date. Utilizatorul se va putea autentifica imediat cu emailul și parola setată.
+    </p>
+
+    <form method="post" action="{{ url_for('admin_users') }}">
+      <div class="field">
+        <label for="name">Nume complet</label>
+        <input type="text" id="name" name="name" placeholder="ex.: Andrei Vasilescu" required />
+      </div>
+
+      <div class="field">
+        <label for="email">Email instituțional USV</label>
+        <input type="email" id="email" name="email" placeholder="prenume.nume@student.usv.ro sau @usv.ro" required />
+      </div>
+
+      <div class="field">
+        <label for="role">Rol în universitate</label>
+        <select id="role" name="role" required>
+          <option value="student">👤 Student (@student.usv.ro)</option>
+          <option value="cadru">🎓 Cadru didactic (@usv.ro)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="password">Parolă inițială (minim 6 caractere)</label>
+        <input type="password" id="password" name="password" minlength="6" placeholder="••••••••" required />
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full">Înregistrează în baza de date</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>📋 Utilizatori înregistrați în baza de date ({{ users|length }})</h3>
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Nume</th>
+          <th>Email USV</th>
+          <th>Rol</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td><strong>{{ u.name }}</strong></td>
+            <td>{{ u.email }}</td>
+            <td>
+              {% if u.role == 'admin' %}
+                <span class="badge b-bad">Administrator</span>
+              {% elif u.role == 'cadru' %}
+                <span class="badge b-info">Cadru didactic</span>
+              {% else %}
+                <span class="badge b-ok">Student</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
