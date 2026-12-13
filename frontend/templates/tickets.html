@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Suport / Tichete{% endblock %}
+{% block page_title %}Suport și sesizări către administrator{% endblock %}
+{% block page_subtitle %}Raportează o problemă legată de săli, stații, echipamente sau contul tău USV{% endblock %}
+
+{% block content %}
+<div class="dash-grid">
+  <div class="card">
+    <h3>🎫 Deschide un tichet nou</h3>
+    <form method="post" action="{{ url_for('user_tickets') }}">
+      <div class="field">
+        <label for="category">Categorie problemă</label>
+        <select id="category" name="category" required>
+          <option value="Echipament / Hardware">🔬 Echipament / Hardware defect</option>
+          <option value="Sală / Stație de lucru">🏛️ Sală / Stație de lucru</option>
+          <option value="Rezervări / Acces">📅 Rezervări / Acces</option>
+          <option value="Cont USV">👤 Cont USV</option>
+          <option value="Altele">💬 Altele</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="subject">Subiect</label>
+        <input type="text" id="subject" name="subject" placeholder="ex.: Stația 4 din C201 nu pornește" required />
+      </div>
+
+      <div class="field">
+        <label for="message">Descrierea problemei</label>
+        <textarea id="message" name="message" rows="4" placeholder="Descrie pe scurt problema întâmpinată..." required></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full">Trimite tichetul către administrator</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>📋 Tichetele mele ({{ tickets|length }})</h3>
+    {% if tickets %}
+      {% for t in tickets %}
+        <div class="notif-item" style="flex-direction:column;gap:6px;">
+          <div style="display:flex;width:100%;align-items:center;gap:8px;">
+            <span class="t">{{ t.code }} · {{ t.subject }}</span>
+            <span class="muted" style="font-size:12px;">({{ t.category }})</span>
+            <span style="margin-left:auto;">
+              {% if t.status == 'resolved' %}
+                <span class="badge b-ok">Rezolvat</span>
+              {% elif t.status == 'in_progress' %}
+                <span class="badge b-info">În lucru</span>
+              {% else %}
+                <span class="badge b-warn">Deschis</span>
+              {% endif %}
+            </span>
+          </div>
+          <div class="m">{{ t.message }}</div>
+          {% if t.admin_reply %}
+            <div class="reply-box">
+              <strong>Răspuns administrator:</strong> {{ t.admin_reply }}
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty">Nu ai trimis niciun tichet până acum.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Panou administrator – Tichete suport{% endblock %}
+{% block page_title %}Panou administrator{% endblock %}
+{% block page_subtitle %}Aprobări, utilizatori USV, tichete suport, rapoarte și resurse{% endblock %}
+
+{% block content %}
+<div class="tabs">
+  <a href="{{ url_for('admin_approvals') }}" class="tab">Aprobări</a>
+  <a href="{{ url_for('admin_users') }}" class="tab">Utilizatori USV</a>
+  <a href="{{ url_for('admin_tickets') }}" class="tab active">Tichete suport</a>
+  <a href="{{ url_for('admin_reports') }}" class="tab">Rapoarte ocupare</a>
+  <a href="{{ url_for('admin_resources') }}" class="tab">Resurse</a>
+</div>
+
+<form method="get" action="{{ url_for('admin_tickets') }}" class="filters">
+  <select name="status" onchange="this.form.submit()">
+    <option value="toate" {% if selected_status == 'toate' %}selected{% endif %}>Toate tichetele</option>
+    <option value="open" {% if selected_status == 'open' %}selected{% endif %}>Deschise</option>
+    <option value="in_progress" {% if selected_status == 'in_progress' %}selected{% endif %}>În lucru</option>
+    <option value="resolved" {% if selected_status == 'resolved' %}selected{% endif %}>Rezolvate</option>
+  </select>
+</form>
+
+<div class="card">
+  <h3>🎫 Sesizări și tichete primite ({{ tickets|length }})</h3>
+  {% if tickets %}
+    {% for t in tickets %}
+      <div class="notif-item" style="flex-direction:column;gap:10px;">
+        <div style="display:flex;width:100%;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="t">{{ t.code }} · {{ t.subject }}</span>
+          <span class="badge b-info">{{ t.category }}</span>
+          <span class="muted" style="font-size:12.5px;">de la <strong>{{ t.user_name }}</strong> ({{ t.user_email }}) · {{ t.created_at }}</span>
+          <span style="margin-left:auto;">
+            {% if t.status == 'resolved' %}
+              <span class="badge b-ok">Rezolvat</span>
+            {% elif t.status == 'in_progress' %}
+              <span class="badge b-info">În lucru</span>
+            {% else %}
+              <span class="badge b-warn">Deschis</span>
+            {% endif %}
+          </span>
+        </div>
+
+        <div class="m">{{ t.message }}</div>
+
+        <form method="post" action="{{ url_for('admin_reply_ticket', ticket_id=t.id) }}"
+              style="display:flex;gap:8px;width:100%;flex-wrap:wrap;align-items:center;">
+          <input type="text" name="admin_reply" value="{{ t.admin_reply }}"
+                 placeholder="Scrie răspunsul pentru utilizator..." required
+                 style="flex:1;min-width:240px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font-size:13px;" />
+          <select name="status"
+                  style="padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font-size:13px;">
+            <option value="in_progress" {% if t.status == 'in_progress' %}selected{% endif %}>În lucru</option>
+            <option value="resolved" {% if t.status != 'in_progress' %}selected{% endif %}>Rezolvat</option>
+          </select>
+          <button type="submit" class="btn btn-gold" style="padding:8px 14px;">Trimite răspuns</button>
+        </form>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty">Nu există tichete pentru filtrul selectat.</div>
+  {% endif %}
+</div>
+{% endblock %}

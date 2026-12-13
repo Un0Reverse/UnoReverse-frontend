@@ -31,6 +31,11 @@
               <span class="nav-pill">{{ unread_count }}</span>
             {% endif %}
           </a>
+          {% if current_user and current_user.role != 'admin' %}
+            <a href="{{ url_for('user_tickets') }}" class="nav-item {% if active_nav == 'tichete' %}active{% endif %}">
+              <span class="ico">🎫</span> Suport / Tichete
+            </a>
+          {% endif %}
           {% if current_user and current_user.role == 'admin' %}
             <a href="{{ url_for('admin_approvals') }}" class="nav-item {% if active_nav == 'admin' %}active{% endif %}">
               <span class="ico">🛡️</span> Panou administrator
